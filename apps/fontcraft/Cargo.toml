@@ -1,0 +1,101 @@
+[package]
+name = "fontcraft"
+description = "FontCraft: the fonts of the Craft App Suite, and the font collections to add to them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "fontcraft"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+craft = { workspace = true, features = [
+    "ui-app",
+    # COLR, sbix and CBDT glyphs draw in colour.
+    "ui-color_fonts",
+    # The folder picker of Add Folder.
+    "dialogs",
+    # The colour picker that edits the swatches collections and tags take.
+    "color-ui",
+    # Installed fonts for characters the interface faces lack, such as language names in their
+    # own scripts in the language filter.
+    "ui-system_fonts",
+    "font-manager",
+    # The suite's font folder and the system's fonts, for activation's conflict checks.
+    "font-catalog",
+    "font-store",
+    # The web font kit's WOFF2 files.
+    "font-subset",
+    # A saved PDF takes the place of the file it is saved over once it is whole.
+    "atomic",
+    # Command labels from the catalogs for the Host.
+    "keymap",
+    # The menu bar: the system's on macOS, drawn in the window elsewhere.
+    "menu",
+    # Specimen and glyph sheets: written as PDF with their fonts embedded, then printed through
+    # the system's spooler or saved.
+    "pdf-write-simple-text",
+    "print",
+    "settings",
+    # The Tester tab's text, typed in the face: craft-text's editor.
+    "text",
+    "theme-store",
+    "window",
+] }
+# Screen reader support in the window, and copies that reach the system clipboard: without
+# `clipboard`, egui keeps a copied text in the window and nothing else can paste it.
+eframe = { workspace = true, features = ["accesskit", "clipboard"] }
+env_logger = { workspace = true }
+craft-font-activation = { path = "../../crates/activation" }
+craft-font-library = { path = "../../crates/library" }
+log = { workspace = true }
+serde = { workspace = true }
+# The record of the files moved to the Trash, which Undo puts back.
+serde_json = "1"
+# Print sheets measure text shaped, as their PDF writer draws it: joined Arabic letters and
+# ligatures take their own widths.
+harfrust = { workspace = true }
+# The Glyphs tab's character maps and glyph names.
+skrifa = { workspace = true }
+# The Unicode character names the Glyphs tab shows and searches.
+unicode_names2 = "4"
+# Clean Font Caches: which apps are open, read from the system's process list in this process
+# (MIT; the version craft-platform pins).
+sysinfo = { version = "=0.39.6", default-features = false, features = ["system"] }
+# The Unicode blocks the glyph sheet groups its characters by (MIT).
+unicode-blocks = "0.1.11"
+# A sample cut to its tile is cut between whole characters as readers see them, never inside a flag
+# or a letter with its vowel sign (MIT or Apache-2.0).
+unicode-segmentation = "1"
+
+# Move to Trash: the file manager's call, which says where the file went in the Trash.
+[target.'cfg(target_os = "macos")'.dependencies]
+craft-font-os-macos-shim = { path = "../../crates/os-macos" }
+
+# Move to Trash: the Recycle Bin through IFileOperation on Windows, the freedesktop trash
+# elsewhere (MIT).
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+trash = "5.4"
+
+# Start at sign-in: the value of the user's Run key.
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[dev-dependencies]
+# The headless window of the flow test, and WOFF2 files made for it.
+craft = { workspace = true, features = ["screen-testing", "font-subset", "pdf-read"] }
+epaint_default_fonts = "0.37"
+
+[build-dependencies]
+craft-fonts-build = { workspace = true, features = ["subset"] }
+craft-i18n-build = { workspace = true }
+
+# The app icon in fontcraft.exe (MIT).
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

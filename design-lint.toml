@@ -1,0 +1,3 @@
+[lint]
+paths = ["apps/fontcraft/src", "crates/library/src", "crates/activation/src", "crates/os-macos/src"]
+deny-unused = true

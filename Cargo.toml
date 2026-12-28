@@ -1,0 +1,69 @@
+[workspace]
+resolver = "3"
+members = ["apps/*", "crates/*"]
+exclude = ["third_party"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/Sankasi/sankasi-fonts"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+wildcard_imports = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+allow_attributes_without_reason = "deny"
+
+# Every craft-libs crate names the same revision.
+[workspace.dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+craft = { path = "third_party/craft-libs/crates/craft" }
+craft-fonts-build = { path = "third_party/craft-libs/crates/fonts-build" }
+craft-i18n-build = { path = "third_party/craft-libs/crates/i18n-build" }
+eframe = { version = "0.37", default-features = false }
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+# The version egui's text engine shapes with, so a feature sample shows what the window draws.
+harfrust = "0.12"
+log = "0.4"
+notify = "9"
+postcard = { version = "1.1", features = ["use-std"] }
+skrifa = "0.47"
+serde = { version = "1", features = ["derive"] }
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# craft-libs' own patches that this crate graph uses, which `[patch]` applies only at the workspace
+# root: its vendored crates, and the egui and winit forks at the revisions `craft::egui_fork` names.
+[patch.crates-io]
+krilla = { path = "third_party/craft-libs/vendor/krilla" }
+hayro-syntax = { path = "third_party/craft-libs/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "third_party/craft-libs/vendor/hayro-jbig2" }
+linesweeper = { path = "third_party/craft-libs/vendor/linesweeper" }
+skrifa = { path = "third_party/craft-libs/vendor/skrifa" }
+kurbo = { path = "third_party/craft-libs/vendor/kurbo" }
+ecolor = { path = "third_party/egui/crates/ecolor" }
+emath = { path = "third_party/egui/crates/emath" }
+epaint = { path = "third_party/egui/crates/epaint" }
+epaint_default_fonts = { path = "third_party/egui/crates/epaint_default_fonts" }
+egui = { path = "third_party/egui/crates/egui" }
+egui-winit = { path = "third_party/egui/crates/egui-winit" }
+egui-wgpu = { path = "third_party/egui/crates/egui-wgpu" }
+egui_glow = { path = "third_party/egui/crates/egui_glow" }
+eframe = { path = "third_party/egui/crates/eframe" }
+winit = { path = "third_party/winit" }

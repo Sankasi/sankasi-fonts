@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Fonts
+GenericName=Font Manager
+Comment=Browse, install and activate fonts
+Exec=sankasi-fonts %U
+TryExec=sankasi-fonts
+Icon=sankasi-fonts
+Terminal=false
+StartupNotify=true
+StartupWMClass=sankasi-fonts
+Categories=Graphics;Utility;
+Keywords=font;fonts;typeface;install;activate;ttf;otf;woff;
+MimeType=font/ttf;font/otf;font/collection;font/woff;font/woff2;
