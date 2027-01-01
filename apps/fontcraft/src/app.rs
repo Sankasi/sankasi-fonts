@@ -33,6 +33,51 @@ use crate::words::{self, LibraryWords};
 /// craft-fonts' interface faces (build.rs); empty unless built with `CRAFT_FONTS_DIR`.
 static CRAFT_FONTS: &[EmbeddedFace] = include!(concat!(env!("OUT_DIR"), "/craft_fonts.rs"));
 
+/// The last window rect published to `windows.json`, so the file is rewritten only when it moves.
+static LAST_WINDOW: std::sync::Mutex<Option<(i32, i32, i32, i32)>> = std::sync::Mutex::new(None);
+
+/// Publishes the root window's rect to `$XDG_RUNTIME_DIR/sankasi/windows.json`, the file the
+/// desktop's tools read to find a window before they click it. The rect is in points, the
+/// drive space the tools use. Other apps' entries are kept: only this app's is replaced.
+fn publish_window(ctx: &Context) {
+    let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") else { return };
+    let rect = ctx.viewport_rect();
+    if !rect.is_finite() || rect.width() <= 0.0 || rect.height() <= 0.0 {
+        return;
+    }
+    let entry = (rect.min.x as i32, rect.min.y as i32, rect.width() as i32, rect.height() as i32);
+    if let Ok(guard) = LAST_WINDOW.lock()
+        && *guard == Some(entry)
+    {
+        return;
+    }
+    let dir = std::path::PathBuf::from(runtime).join("sankasi");
+    let file = dir.join("windows.json");
+    let mut windows: Vec<serde_json::Value> = std::fs::read_to_string(&file)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .and_then(|doc| doc.get("windows").cloned())
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+    windows.retain(|w| w.get("app_id").and_then(|a| a.as_str()) != Some(crate::APP_ID));
+    windows.push(serde_json::json!({
+        "app_id": crate::APP_ID,
+        "x": entry.0,
+        "y": entry.1,
+        "w": entry.2,
+        "h": entry.3,
+    }));
+    let text = serde_json::json!({ "windows": windows }).to_string();
+    if std::fs::create_dir_all(&dir).is_ok() {
+        let tmp = file.with_extension("json.tmp");
+        if std::fs::write(&tmp, &text).is_ok() && std::fs::rename(&tmp, &file).is_ok() {
+            if let Ok(mut guard) = LAST_WINDOW.lock() {
+                *guard = Some(entry);
+            }
+        }
+    }
+}
+
 /// What the window shows. The shell hands it to each region it lays out.
 pub struct Views {
     fonts: FontsView,
@@ -187,6 +232,7 @@ impl ShellApp for FontCraft {
     }
 
     fn ui(&mut self, ui: &mut Ui) {
+        publish_window(ui.ctx());
         let env = Env::of(ui);
         let fonts = env.words::<FontsPanelWords>().panel.clone();
         let words = env.words::<LibraryWords>().clone();

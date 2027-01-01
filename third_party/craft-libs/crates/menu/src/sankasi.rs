@@ -116,8 +116,9 @@ impl Backend for Sankasi {
         // Command+Q (Ctrl+Q on Linux, where egui's COMMAND is Ctrl): the keymap binds it only on macOS,
         // where the app menu owns Quit, so on Sankasi nothing answered it. Ask the root window to close
         // the way the Quit row does, so the app's unsaved-changes check runs first. Consumed only on a
-        // press, so a held key does not quit twice.
-        if self.ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
+        // press, so a held key does not quit twice. Read the raw press, not consume_key: a focused text
+        // field consumes the event during its build, before this runs, and Ctrl+Q must quit from there too.
+        if self.ctx.input(|i| i.key_pressed(egui::Key::Q) && (i.modifiers.ctrl || i.modifiers.command || i.modifiers.mac_cmd)) {
             out.push(Event::Click(Builtin::Quit.command()));
         }
         while let Ok(id) = self.rx.try_recv() {
