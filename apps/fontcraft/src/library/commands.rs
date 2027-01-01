@@ -778,7 +778,7 @@ impl Library {
                     self.ask(Action::CopyText(text));
                 }
             }
-            LibraryCommand::BrowseFreeFonts => {}
+            LibraryCommand::BrowseFreeFonts => self.place = Place::Catalogue { source: None },
             LibraryCommand::ClearSearch => self.search.clear(),
             LibraryCommand::EditRules => {
                 if let Place::Library(View::SmartFilter(id)) = self.place {

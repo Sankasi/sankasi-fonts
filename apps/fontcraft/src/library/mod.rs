@@ -740,7 +740,7 @@ impl Library {
                 Action::Reveal(path) if path.is_file() => self.revealer.reveal(&path),
                 Action::Reveal(path) => self.problem = Some(Problem::FileMissing(path)),
                 Action::Shortcuts => crate::shortcuts::open(&self.repaint, dialogs, words),
-                Action::SearchGuide => {}
+                Action::SearchGuide => self.activation_ui.settings.open_on(crate::settings::ABOUT),
                 Action::Export(ask) => export::carry_out(self, host, words, ask),
                 Action::AskTrash(keys) => trash::ask(self, dialogs, words, cancel, format, &keys),
                 Action::ShowDetails(key) => self.open_details_of(key),

@@ -48,7 +48,7 @@ use crate::startup::StartupPage;
 use crate::words::LibraryWords;
 
 /// The About page's id.
-const ABOUT: &str = "about";
+pub(crate) const ABOUT: &str = "about";
 
 /// The size the window opens at until the user resizes it: its short pages need less than the
 /// pattern's default.
@@ -841,6 +841,7 @@ fn about_page(ui: &mut Ui, words: &LibraryWords) {
         Text::new(Label::from(crate::NAME)).role(TypeRole::Heading).show(ui);
         Text::new(Label::from(words.about_version.fill(&[("version", env!("CARGO_PKG_VERSION"))]).to_string())).shade(Shade::Muted).show(ui);
         Text::new(words.about_blurb.clone()).show(ui);
+        Text::new(words.about_search_guide.clone()).show(ui);
     });
 }
 

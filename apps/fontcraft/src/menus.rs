@@ -227,7 +227,7 @@ fn model(ctx: &Context, words: &LibraryWords, language: Option<Node>) -> MenuBar
         library(LibraryCommand::CleanFontCaches),
     ];
     let help =
-        vec![library(LibraryCommand::KeyboardShortcuts), tagged(LibraryCommand::About.into(), ItemRole::About)];
+        vec![library(LibraryCommand::KeyboardShortcuts), library(LibraryCommand::SearchGuide), tagged(LibraryCommand::About.into(), ItemRole::About)];
     MenuBar::new(vec![
         Menu::new(words.file_menu.as_str(), file).english("File").role(MenuRole::File),
         Menu::new(words.edit_menu.as_str(), edit).english("Edit").role(MenuRole::Edit),

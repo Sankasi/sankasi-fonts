@@ -325,7 +325,7 @@ impl MarksStore {
             _ => MarksError::Io(e),
         })?;
         let moved = Self::move_current_aside(&path)?;
-        std::fs::write(&path, text).map_err(MarksError::Io)?;
+        craft::atomic::atomic_write(&path, text.as_bytes()).map_err(MarksError::Io)?;
         self.reopen(true);
         if self.guard.is_some() {
             // Put the original back so a failed recovery changes nothing.

@@ -79,8 +79,8 @@ craft::ui::words! {
         craft_apps_only_failed: template "fontsPanel.craftAppsOnlyFailed" = "The Craft apps only setting couldn't be applied: {error}";
         system_fonts_failed: template "fontsPanel.systemFontsFailed" = "Your system's fonts folder couldn't be updated: {error}";
         consent_title: template "fontsPanel.consentTitle" = "Download from {source}?";
-        consent_text: template "fontsPanel.consentText" = "Craft Font Manager downloads {family} ({size}) from {source}, and checks every file before using it.";
-        consent_text_host: template "fontsPanel.consentTextHost" = "Craft Font Manager downloads {family} ({size}) from {host}, the server of {source}, a source you added, and checks every file before using it.";
+        consent_text: template "fontsPanel.consentText" = "Fonts downloads {family} ({size}) from {source}, and checks every file before using it.";
+        consent_text_host: template "fontsPanel.consentTextHost" = "Fonts downloads {family} ({size}) from {host}, the server of {source}, a source you added, and checks every file before using it.";
         consent_note: "fontsPanel.consentNote" = "Downloads stay allowed until you turn them off.";
         consent_allow: "fontsPanel.consentAllow" = "Download";
     }
