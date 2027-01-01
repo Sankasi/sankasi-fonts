@@ -528,6 +528,26 @@ fn entries(library: &Library, counts: &Counts, words: &LibraryWords) -> Vec<Entr
         hint(&mut rows, Head::Folders);
     }
 
+    // The online collections of the catalogue, after the folders: one row per collection the
+    // index names, or one row for the whole catalogue when it names none.
+    head(&mut rows, Head::Online, &words.online, true);
+    let collections = library.sources.collections();
+    if collections.is_empty() {
+        rows.push(Entry { key: Row::Catalogue(None), label: words.catalogue.clone(), depth: 1, group: false, count: None, total: None, unavailable: false });
+    } else {
+        for (at, collection) in collections.iter().enumerate() {
+            rows.push(Entry {
+                key: Row::Catalogue(Some(collection.id.clone())),
+                label: Label::from(collection.name.clone()),
+                depth: 1,
+                group: false,
+                count: Some(library.sources.installed_from(at)),
+                total: Some(collection.families as u32),
+                unavailable: false,
+            });
+        }
+    }
+
     rows
 }
 

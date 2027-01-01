@@ -173,6 +173,7 @@ fn first_run(ui: &mut Ui, library: &mut Library, words: &LibraryWords) {
         .layout(NoticeLayout::Bar)
         .title(words.first_run_title.clone())
         .action(NoticeAction::new(words.first_run_add.clone()).part("add_folder"))
+        .action(NoticeAction::new(words.first_run_browse.clone()).part("browse"))
         .dismiss()
         .show(ui);
     match out.action {
@@ -180,6 +181,7 @@ fn first_run(ui: &mut Ui, library: &mut Library, words: &LibraryWords) {
         Some(0) => {
             fire(ui.ctx(), LibraryCommand::AddFolder, FireSource::Pointer);
         }
+        Some(1) => library.place = Place::Catalogue { source: None },
         _ if out.dismissed => library.finish_first_run(),
         _ => {}
     }

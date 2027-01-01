@@ -695,7 +695,9 @@ impl PreferencesModel for Pages<'_> {
             PageSpec::custom(DUPLICATES, words.duplicates_page.as_str()).keywords("duplicate copies copy delete").resettable(false),
             self.import_page(),
             PageSpec::new("activation", words.act_page.as_str(), activation).resettable(false),
-            // Sankasi: no Online page (no font store, no server address)
+            PageSpec::new("online", words.online.as_str(), online)
+                .group(GroupSpec::new(Some(words.online_advanced.as_str()), advanced))
+                .resettable(false),
             self.startup.page(words),
             PageSpec::custom(ABOUT, words.about_page.as_str()).keywords("about version help search guide documentation").resettable(false),
         ]

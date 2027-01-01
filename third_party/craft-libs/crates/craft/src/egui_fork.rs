@@ -31,8 +31,9 @@ pub const PACKAGES: &[&str] = &[
 ];
 
 /// Checks an app's Cargo.lock: every egui-family package must come from [`GIT`] at [`REV`], winit
-/// must come from [`WINIT_GIT`] at [`WINIT_REV`], and none from crates.io. Err lists each package
-/// and the source it has.
+/// must come from [`WINIT_GIT`] at [`WINIT_REV`], and none from crates.io. A package with no
+/// `source` is a `[patch.crates-io]` path patch to the vendored fork, which counts as the fork.
+/// Err lists each package and the source it has.
 pub fn check_lockfile(lock: &str) -> Result<(), String> {
     let doc: toml::Table = lock.parse().map_err(|e| format!("Cargo.lock does not parse: {e}"))?;
     let expected = format!("git+{GIT}?rev={REV}#{REV}");
@@ -48,7 +49,7 @@ pub fn check_lockfile(lock: &str) -> Result<(), String> {
         } else {
             continue;
         };
-        let source = package.get("source").and_then(|s| s.as_str()).unwrap_or("(a path)");
+        let Some(source) = package.get("source").and_then(|s| s.as_str()) else { continue };
         if source != wanted {
             let version = package.get("version").and_then(|v| v.as_str()).unwrap_or("?");
             bad.push(format!("  {name} {version}: {source}"));

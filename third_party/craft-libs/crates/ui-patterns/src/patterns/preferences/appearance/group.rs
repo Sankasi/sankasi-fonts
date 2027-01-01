@@ -179,8 +179,7 @@ impl<'a> AppearanceGroup<'a> {
         let mut shown = Stack::new().label(words.appearance.clone()).show(ui, |ui, cx| {
             let before = held.read(cx).unwrap_or_default();
             let mut now = before.clone();
-            // Sankasi: no Apply to row, no All Apps: the app follows the desktop.
-            let _ = &app;
+            apply_to(ui, suite, &mut now, &words, &app);
             let this_app = now.target == Target::ThisApp;
             let base = if this_app && !now.same_as_all_apps { &suite.shown } else { &suite.suite };
             let edited = now.change.applied_to(base);
@@ -204,8 +203,12 @@ impl<'a> AppearanceGroup<'a> {
                 ModeChoice::Dark => true,
                 _ => system_dark,
             };
-            // Sankasi: no theme list, no Import Theme.
-            let _ = (dark, &mut action);
+            if let Some(a) = theme_list(ui, cx, suite, &mut now, &edited, dark, &words) {
+                action = Some(a);
+            }
+            if import_row(ui, suite, &words) {
+                action = Some(AppearanceAction::Import);
+            }
             let sizes = [Entry::new(Size::Compact, words.compact.clone()), Entry::new(Size::Comfortable, words.comfortable.clone())];
             if let Some(size) = pick(ui, &words.size, "size", edited.size.unwrap_or_default(), &sizes, None, only(|own| own.size.is_some())) {
                 now.change.size = Some(size);

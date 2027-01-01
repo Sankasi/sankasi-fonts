@@ -209,7 +209,7 @@ mod tests {
         let home = Path::new("/Users/sam");
         let exe = Path::new("/Applications/Font & Type/Fonts.app/Contents/MacOS/fontcraft");
         let Entry::File { path, contents } = entry(System::Mac, &Place { exe, home, config_home: None }) else { panic!("macOS uses a file") };
-        assert_eq!(path, home.join("Library/LaunchAgents/ai.storyteller.fontcraft.plist"));
+        assert_eq!(path, home.join("Library/LaunchAgents/sankasi-fonts.plist"));
         assert!(contents.contains("<string>/Applications/Font &amp; Type/Fonts.app/Contents/MacOS/fontcraft</string>"), "{contents}");
         assert!(contents.contains("<key>RunAtLoad</key>\n\t<true/>"), "{contents}");
 
@@ -220,7 +220,7 @@ mod tests {
         let home = Path::new("/home/sam");
         let exe = Path::new("/opt/Font Craft/$bin/fontcraft");
         let Entry::File { path, contents } = entry(System::FreeDesktop, &Place { exe, home, config_home: None }) else { panic!("Linux uses a file") };
-        assert_eq!(path, home.join(".config/autostart/ai.storyteller.fontcraft.desktop"));
+        assert_eq!(path, home.join(".config/autostart/sankasi-fonts.desktop"));
         assert!(contents.lines().any(|line| line == r#"Exec="/opt/Font Craft/\\$bin/fontcraft""#), "{contents}");
         let config = Path::new("/home/sam/.cfg");
         let Entry::File { path, .. } = entry(System::FreeDesktop, &Place { exe, home, config_home: Some(config) }) else {

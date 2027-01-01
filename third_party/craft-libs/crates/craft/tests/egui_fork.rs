@@ -16,12 +16,19 @@ fn constants_equal_the_workspace_patch() {
             assert_eq!(entry["rev"].as_str(), Some(REV), "[patch.crates-io] {name} is at another rev than craft::egui_fork::REV");
             assert!(PACKAGES.contains(&name.as_str()), "[patch.crates-io] takes {name} from GIT, but craft::egui_fork::PACKAGES does not list it");
             from_fork.push(name.as_str());
+        } else if entry.get("path").and_then(|p| p.as_str()).is_some_and(|path| path.starts_with("third_party/egui/")) {
+            assert!(PACKAGES.contains(&name.as_str()), "[patch.crates-io] takes {name} from the vendored egui, but craft::egui_fork::PACKAGES does not list it");
+            from_fork.push(name.as_str());
         }
     }
-    assert!(from_fork.contains(&"egui"), "[patch.crates-io] does not take egui from GIT");
+    assert!(from_fork.contains(&"egui"), "[patch.crates-io] does not take egui from the fork");
     let winit = &patch["winit"];
-    assert_eq!(winit["git"].as_str(), Some(WINIT_GIT), "[patch.crates-io] winit is from another repository than craft::egui_fork::WINIT_GIT");
-    assert_eq!(winit["rev"].as_str(), Some(WINIT_REV), "[patch.crates-io] winit is at another rev than craft::egui_fork::WINIT_REV");
+    if let Some(git) = winit["git"].as_str() {
+        assert_eq!(git, WINIT_GIT, "[patch.crates-io] winit is from another repository than craft::egui_fork::WINIT_GIT");
+        assert_eq!(winit["rev"].as_str(), Some(WINIT_REV), "[patch.crates-io] winit is at another rev than craft::egui_fork::WINIT_REV");
+    } else {
+        assert_eq!(winit["path"].as_str(), Some("third_party/winit"), "[patch.crates-io] winit is not from the vendored fork");
+    }
 }
 
 #[test]
